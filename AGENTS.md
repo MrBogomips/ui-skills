@@ -43,7 +43,7 @@ The plugin follows the FilierAI suite contract and works on its own, without any
 
 - The plugin configures the official Storybook skills in the target project. It does not copy or rewrite them.
 - Design tokens have one source, in the DTCG format. Compiled outputs are generated and never edited by hand.
-- Pin exact versions in `trial/`. The supported Storybook range is declared and exercised in CI.
+- Pin exact versions in `trial/`. CI runs the trial checks with the pinned Storybook version.
 
 ## Commands
 
