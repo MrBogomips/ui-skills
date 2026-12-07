@@ -9,7 +9,7 @@ The guide stack is React, TypeScript, Storybook and Playwright.
 |------|------|
 | `.claude-plugin/plugin.json` | Plugin manifest |
 | `filierai.yml` | Suite declaration: contract, principles and taxonomy versions, skills and their capabilities |
-| `principles/` | Generated copy of the suite principles. Never edited by hand |
+| `PRINCIPLES.md` | Generated copy of the suite principles. Never edited by hand |
 | `skills/`, `agents/` | Plugin content |
 | `trial/` | Minimal React project used to try the toolchain the plugin configures. Not part of the plugin |
 | `.github/workflows/` | CI: manifest validation, conformance checks, trial project |
