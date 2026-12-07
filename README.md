@@ -34,7 +34,7 @@ pnpm --dir trial run storybook    # browse the stories
 
 ## Suite conformance
 
-The plugin follows the FilierAI suite contract and works on its own. `filierai.yml` declares the contract,
+The plugin follows the suite contract and works on its own. `filierai.yml` declares the contract,
 principles and taxonomy versions and the skills the plugin ships; `PRINCIPLES.md` is a generated copy of the
 suite principles. CI runs the suite conformance checks on every pull request.
 

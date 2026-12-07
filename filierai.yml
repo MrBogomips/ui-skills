@@ -1,4 +1,4 @@
-# Suite declaration: what this plugin implements of the FilierAI suite contract.
+# Suite declaration: what this plugin implements of the suite contract.
 contract: "0.2"      # contract version the plugin follows
 principles: "0.2"    # version of the principles copied in PRINCIPLES.md
 taxonomy: "0.4"      # taxonomy version the skill nodes refer to

@@ -30,12 +30,12 @@ session links, in commits, pull requests, issues, comments or documents.
 
 ## Suite conformance
 
-The plugin follows the FilierAI suite contract and works on its own, without any other plugin of the suite.
+The plugin follows the suite contract and works on its own, without any other plugin of the suite.
 
 - `filierai.yml` declares every skill the plugin ships. Add or change a skill and its declaration in the same
   pull request.
 - The copy of the principles is generated from the suite hub. To update it, regenerate it; CI fails when it
-  differs from its source.
+  differs from its source. `<tag>` in the commands below is the hub release pinned in `.github/workflows/ci.yml`.
 - The plugin does not depend on the consumers of its outputs and does not name them.
 - An incompatible change to an output format is a major version of the plugin.
 
@@ -50,6 +50,8 @@ The plugin follows the FilierAI suite contract and works on its own, without any
 | Task | Command |
 |------|---------|
 | Validate the plugin | `claude plugin validate .` |
+| Run the conformance checks | `pipx run --spec git+https://github.com/MrBogomips/filierai-hub@<tag> filierai-hub check plugin --root .` |
+| Regenerate the principles | `pipx run --spec git+https://github.com/MrBogomips/filierai-hub@<tag> filierai-hub generate principles --out PRINCIPLES.md` |
 | Install the trial project | `pnpm --dir trial install --frozen-lockfile` |
 | Run the trial checks | `pnpm --dir trial run check` |
 
