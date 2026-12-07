@@ -1,0 +1,26 @@
+{
+  "color": {
+    "$type": "color",
+    "surface": { "page": { "$value": "{color.palette.white}" } },
+    "text": { "default": { "$value": "{color.palette.gray-900}" } },
+    "action": {
+      "primary": {
+        "background": { "$value": "{color.palette.blue-700}" },
+        "text": { "$value": "{color.palette.white}" }
+      },
+      "secondary": {
+        "background": { "$value": "{color.palette.white}" },
+        "text": { "$value": "{color.palette.gray-900}" },
+        "border": { "$value": "{color.palette.gray-500}" }
+      },
+      "danger": {
+        "background": { "$value": "{color.palette.red-700}" },
+        "text": { "$value": "{color.palette.white}" }
+      },
+      "disabled": {
+        "background": { "$value": "{color.palette.gray-100}" },
+        "text": { "$value": "{color.palette.gray-500}" }
+      }
+    }
+  }
+}
