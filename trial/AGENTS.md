@@ -9,8 +9,10 @@ official skills, story tests with accessibility checks, and design tokens compil
 - Components use semantic tokens (`--color-action-*`, `--space-control-*`), never palette or scale values.
 - `pnpm run check` runs the token checks, the lint, the build and the story tests.
 - The skills in `.claude/skills/` and `.agents/skills/` are the official Storybook skills, installed for the
-  Storybook version in `package.json` and recorded in `skills-lock.json`. Do not edit them: reinstall them when
-  Storybook changes version.
+  Storybook version in `package.json` and recorded in `skills-lock.json`. Do not edit them. When Storybook
+  changes version, reinstall them from this folder, with the new version in the tag:
+  `pnpm dlx skills@latest add 'storybookjs/skills#v<version>' --yes --agent claude-code universal --copy`,
+  then `pnpm dlx skills@latest remove storybook-init --yes`.
 
 <!-- BEGIN:storybook-skills -->
 <!-- Storybook updates this section on upgrade. Remove both markers to keep your own edits. -->
