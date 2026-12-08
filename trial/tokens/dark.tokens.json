@@ -11,8 +11,11 @@
       "border": { "$value": "{color.palette.gray-300}" }
     },
     "feedback": {
-      "danger": { "text": { "$value": "{color.palette.red-300}" } }
-    },    "action": {
+      "danger": { "text": { "$value": "{color.palette.red-300}" } },
+      "success": { "text": { "$value": "{color.palette.green-300}" } },
+      "info": { "text": { "$value": "{color.palette.blue-300}" } }
+    },
+    "action": {
       "primary": {
         "background": { "$value": "{color.palette.blue-300}" },
         "text": { "$value": "{color.palette.gray-900}" }

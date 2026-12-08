@@ -16,6 +16,8 @@
   --color-action-secondary-border: var(--color-palette-gray-500);
   --color-action-secondary-text: var(--color-palette-gray-900);
   --color-feedback-danger-text: var(--color-palette-red-700);
+  --color-feedback-info-text: var(--color-palette-blue-700);
+  --color-feedback-success-text: var(--color-palette-green-700);
   --color-field-background: var(--color-palette-white);
   --color-field-border: var(--color-palette-gray-500);
   --color-focus-ring: var(--color-palette-focus);
@@ -28,6 +30,8 @@
   --color-palette-gray-500: rgb(39.2% 45.5% 54.5%);
   --color-palette-gray-700: rgb(20% 25.5% 33.3%);
   --color-palette-gray-900: rgb(5.9% 9% 16.5%);
+  --color-palette-green-300: rgb(52.5% 93.7% 67.5%);
+  --color-palette-green-700: rgb(8.2% 50.2% 23.9%);
   --color-palette-red-300: rgb(98.8% 64.7% 64.7%);
   --color-palette-red-700: rgb(72.5% 11% 11%);
   --color-palette-scrim: rgb(0% 0% 0% / 0.5);
@@ -63,6 +67,8 @@
     --color-action-secondary-border: var(--color-palette-gray-300);
     --color-action-secondary-text: var(--color-palette-gray-50);
     --color-feedback-danger-text: var(--color-palette-red-300);
+    --color-feedback-info-text: var(--color-palette-blue-300);
+    --color-feedback-success-text: var(--color-palette-green-300);
     --color-field-background: var(--color-palette-gray-900);
     --color-field-border: var(--color-palette-gray-300);
     --color-focus-ring: var(--color-palette-focus);
@@ -75,6 +81,8 @@
     --color-palette-gray-500: rgb(39.2% 45.5% 54.5%);
     --color-palette-gray-700: rgb(20% 25.5% 33.3%);
     --color-palette-gray-900: rgb(5.9% 9% 16.5%);
+    --color-palette-green-300: rgb(52.5% 93.7% 67.5%);
+    --color-palette-green-700: rgb(8.2% 50.2% 23.9%);
     --color-palette-red-300: rgb(98.8% 64.7% 64.7%);
     --color-palette-red-700: rgb(72.5% 11% 11%);
     --color-palette-scrim: rgb(0% 0% 0% / 0.5);
@@ -111,6 +119,8 @@
   --color-action-secondary-border: var(--color-palette-gray-300);
   --color-action-secondary-text: var(--color-palette-gray-50);
   --color-feedback-danger-text: var(--color-palette-red-300);
+  --color-feedback-info-text: var(--color-palette-blue-300);
+  --color-feedback-success-text: var(--color-palette-green-300);
   --color-field-background: var(--color-palette-gray-900);
   --color-field-border: var(--color-palette-gray-300);
   --color-focus-ring: var(--color-palette-focus);
@@ -123,6 +133,8 @@
   --color-palette-gray-500: rgb(39.2% 45.5% 54.5%);
   --color-palette-gray-700: rgb(20% 25.5% 33.3%);
   --color-palette-gray-900: rgb(5.9% 9% 16.5%);
+  --color-palette-green-300: rgb(52.5% 93.7% 67.5%);
+  --color-palette-green-700: rgb(8.2% 50.2% 23.9%);
   --color-palette-red-300: rgb(98.8% 64.7% 64.7%);
   --color-palette-red-700: rgb(72.5% 11% 11%);
   --color-palette-scrim: rgb(0% 0% 0% / 0.5);
@@ -158,6 +170,8 @@
   --color-action-secondary-border: var(--color-palette-gray-500);
   --color-action-secondary-text: var(--color-palette-gray-900);
   --color-feedback-danger-text: var(--color-palette-red-700);
+  --color-feedback-info-text: var(--color-palette-blue-700);
+  --color-feedback-success-text: var(--color-palette-green-700);
   --color-field-background: var(--color-palette-white);
   --color-field-border: var(--color-palette-gray-500);
   --color-focus-ring: var(--color-palette-focus);
@@ -170,6 +184,8 @@
   --color-palette-gray-500: rgb(39.2% 45.5% 54.5%);
   --color-palette-gray-700: rgb(20% 25.5% 33.3%);
   --color-palette-gray-900: rgb(5.9% 9% 16.5%);
+  --color-palette-green-300: rgb(52.5% 93.7% 67.5%);
+  --color-palette-green-700: rgb(8.2% 50.2% 23.9%);
   --color-palette-red-300: rgb(98.8% 64.7% 64.7%);
   --color-palette-red-700: rgb(72.5% 11% 11%);
   --color-palette-scrim: rgb(0% 0% 0% / 0.5);

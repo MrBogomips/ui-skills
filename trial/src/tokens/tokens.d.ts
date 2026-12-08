@@ -29,6 +29,8 @@ export interface Tokens {
   "color.action.secondary.border": Color;
   "color.action.secondary.text": Color;
   "color.feedback.danger.text": Color;
+  "color.feedback.info.text": Color;
+  "color.feedback.success.text": Color;
   "color.field.background": Color;
   "color.field.border": Color;
   "color.focus.ring": Color;
@@ -41,6 +43,8 @@ export interface Tokens {
   "color.palette.gray-500": Color;
   "color.palette.gray-700": Color;
   "color.palette.gray-900": Color;
+  "color.palette.green-300": Color;
+  "color.palette.green-700": Color;
   "color.palette.red-300": Color;
   "color.palette.red-700": Color;
   "color.palette.scrim": Color;
