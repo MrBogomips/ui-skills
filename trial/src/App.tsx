@@ -1,10 +1,10 @@
-import { Button } from './kit/Button/Button'
+import { RequestFormContainer } from './features/request-form/RequestForm.container'
 
 export function App() {
   return (
     <main>
-      <h1>Trial project</h1>
-      <Button>Save</Button>
+      <h1>Support</h1>
+      <RequestFormContainer />
     </main>
   )
 }

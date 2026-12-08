@@ -40,6 +40,7 @@
   --color-text-default: var(--color-palette-gray-900);
   --color-text-muted: var(--color-palette-gray-700);
   --radius-control: 6px;
+  --size-form-inline-max: 40rem;
   --space-control-medium-block: var(--space-scale-2);
   --space-control-medium-inline: var(--space-scale-4);
   --space-control-small-block: var(--space-scale-1);
@@ -91,6 +92,7 @@
     --color-text-default: var(--color-palette-gray-50);
     --color-text-muted: var(--color-palette-gray-300);
     --radius-control: 6px;
+    --size-form-inline-max: 40rem;
     --space-control-medium-block: var(--space-scale-2);
     --space-control-medium-inline: var(--space-scale-4);
     --space-control-small-block: var(--space-scale-1);
@@ -143,6 +145,7 @@
   --color-text-default: var(--color-palette-gray-50);
   --color-text-muted: var(--color-palette-gray-300);
   --radius-control: 6px;
+  --size-form-inline-max: 40rem;
   --space-control-medium-block: var(--space-scale-2);
   --space-control-medium-inline: var(--space-scale-4);
   --space-control-small-block: var(--space-scale-1);
@@ -194,6 +197,7 @@
   --color-text-default: var(--color-palette-gray-900);
   --color-text-muted: var(--color-palette-gray-700);
   --radius-control: 6px;
+  --size-form-inline-max: 40rem;
   --space-control-medium-block: var(--space-scale-2);
   --space-control-medium-inline: var(--space-scale-4);
   --space-control-small-block: var(--space-scale-1);

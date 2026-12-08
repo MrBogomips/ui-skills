@@ -3,9 +3,13 @@ import { createRoot } from 'react-dom/client'
 import './tokens/tokens.css'
 import './index.css'
 import { App } from './App.tsx'
+import { DataProvider } from './data/DataProvider'
+import { createFetchClient } from './data/requests'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <DataProvider client={createFetchClient()}>
+      <App />
+    </DataProvider>
   </StrictMode>,
 )
