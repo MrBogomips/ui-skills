@@ -82,8 +82,8 @@ function visual(settings, args) {
     }
     const { orphans } = compareReferences(stories, existingReferences(root, ctx))
     for (const orphan of orphans) rmSync(path.join(root, ctx.visualDir, orphan))
-    const status = runCommand(`${command} --update-snapshots=all`)
-    return printCheck('visual', { outcome: outcomeOfExit(status), notes: [`${stories.length} references written, ${orphans.length} removed`] })
+    const status = runCommand(`${command} --update-snapshots=changed`)
+    return printCheck('visual', { outcome: outcomeOfExit(status), notes: [`${stories.length} stories rendered: missing and changed references written, ${orphans.length} removed`] })
   }
   if (process.env.CI !== 'true') {
     return printCheck('visual', { outcome: NOT_RUN, reason: 'runs only in CI, where the references are rendered' })
