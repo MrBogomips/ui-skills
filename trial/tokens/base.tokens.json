@@ -44,6 +44,10 @@
       }
     }
   },
+  "size": {
+    "$type": "dimension",
+    "form": { "inline-max": { "$value": { "value": 40, "unit": "rem" } } }
+  },
   "radius": {
     "$type": "dimension",
     "control": { "$value": { "value": 6, "unit": "px" } }

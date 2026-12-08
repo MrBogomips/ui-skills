@@ -53,6 +53,7 @@ export interface Tokens {
   "color.text.default": Color;
   "color.text.muted": Color;
   "radius.control": Dimension;
+  "size.form.inline-max": Dimension;
   "space.control.medium.block": Dimension;
   "space.control.medium.inline": Dimension;
   "space.control.small.block": Dimension;
