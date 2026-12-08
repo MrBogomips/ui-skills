@@ -10,7 +10,8 @@ The guide stack is React, TypeScript, Storybook and Playwright.
 | `.claude-plugin/plugin.json` | Plugin manifest |
 | `filierai.yml` | Suite declaration: contract, principles and taxonomy versions, skills and their capabilities |
 | `PRINCIPLES.md` | Generated copy of the suite principles. Never edited by hand |
-| `skills/`, `agents/` | Plugin content |
+| `skills/`, `agents/` | Plugin content. The check scripts and their tests are in `skills/ui-check/scripts/` |
+| `scripts/` | Repository CI helpers. Not part of the plugin |
 | `trial/` | Minimal React project used to try the toolchain the plugin configures. Not part of the plugin |
 | `.github/workflows/` | CI: manifest validation, conformance checks, trial project |
 
@@ -44,6 +45,9 @@ The plugin follows the suite contract and works on its own, without any other pl
 - The plugin configures the official Storybook skills in the target project. It does not copy or rewrite them.
 - Design tokens have one source, in the DTCG format. Compiled outputs are generated and never edited by hand.
 - Pin exact versions in `trial/`. CI runs the trial checks with the pinned Storybook version.
+- `trial/.ui-skills/scripts/` is a copy of `skills/ui-check/scripts/` without its tests, as the plugin installs it
+  in a project. Change the plugin's scripts, then copy them; CI fails when the copy differs.
+- Visual references in `trial/ui/visual/` are rendered only by CI and reach `main` in a pull request of their own.
 
 ## Commands
 
@@ -53,7 +57,9 @@ The plugin follows the suite contract and works on its own, without any other pl
 | Run the conformance checks | `pipx run --spec git+https://github.com/MrBogomips/filierai-hub@<tag> filierai-hub check plugin --root .` |
 | Regenerate the principles | `pipx run --spec git+https://github.com/MrBogomips/filierai-hub@<tag> filierai-hub generate principles --out PRINCIPLES.md` |
 | Install the trial project | `pnpm --dir trial install --frozen-lockfile` |
-| Run the trial checks | `pnpm --dir trial run check` |
+| Run the fast level | `pnpm --dir trial run check` |
+| Test the check scripts | `cd trial && node --test '../skills/ui-check/scripts/test/*.test.mjs'` |
+| Copy the scripts into the trial | `rsync -a --delete --exclude test skills/ui-check/scripts/ trial/.ui-skills/scripts/` |
 
 ## Working documents
 

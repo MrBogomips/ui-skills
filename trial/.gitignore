@@ -29,3 +29,7 @@ storybook-static
 # Storybook
 storybook-static
 debug-storybook.log
+
+# Playwright
+test-results
+playwright-report

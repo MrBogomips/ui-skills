@@ -11,6 +11,8 @@
       "gray-900": { "$value": { "colorSpace": "srgb", "components": [0.059, 0.09, 0.165], "hex": "#0f172a" } },
       "blue-300": { "$value": { "colorSpace": "srgb", "components": [0.576, 0.773, 0.992], "hex": "#93c5fd" } },
       "blue-700": { "$value": { "colorSpace": "srgb", "components": [0.114, 0.306, 0.847], "hex": "#1d4ed8" } },
+      "green-300": { "$value": { "colorSpace": "srgb", "components": [0.525, 0.937, 0.675], "hex": "#86efac" } },
+      "green-700": { "$value": { "colorSpace": "srgb", "components": [0.082, 0.502, 0.239], "hex": "#15803d" } },
       "red-300": { "$value": { "colorSpace": "srgb", "components": [0.988, 0.647, 0.647], "hex": "#fca5a5" } },
       "red-700": { "$value": { "colorSpace": "srgb", "components": [0.725, 0.11, 0.11], "hex": "#b91c1c" } },
       "focus": { "$value": { "colorSpace": "oklch", "components": [0.7, 0.15, 250] } },
@@ -30,6 +32,7 @@
       "6": { "$value": { "value": 1.5, "unit": "rem" } }
     },
     "page": { "$value": "{space.scale.6}" },
+    "field": { "gap": { "$value": "{space.scale.1}" } },
     "control": {
       "small": {
         "block": { "$value": "{space.scale.1}" },
