@@ -44,6 +44,9 @@ export default defineConfig({
           level: 'AA',
           pairs: [
             { foreground: 'color.text.default', background: 'color.surface.page' },
+            { foreground: 'color.text.muted', background: 'color.surface.page' },
+            { foreground: 'color.feedback.danger.text', background: 'color.surface.page' },
+            { foreground: 'color.text.default', background: 'color.field.background' },
             {
               foreground: 'color.action.primary.text',
               background: 'color.action.primary.background',

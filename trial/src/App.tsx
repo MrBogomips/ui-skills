@@ -1,4 +1,4 @@
-import { Button } from './kit/Button'
+import { Button } from './kit/Button/Button'
 
 export function App() {
   return (

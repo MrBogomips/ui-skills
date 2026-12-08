@@ -30,6 +30,7 @@
       "6": { "$value": { "value": 1.5, "unit": "rem" } }
     },
     "page": { "$value": "{space.scale.6}" },
+    "field": { "gap": { "$value": "{space.scale.1}" } },
     "control": {
       "small": {
         "block": { "$value": "{space.scale.1}" },

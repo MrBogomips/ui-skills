@@ -2,8 +2,17 @@
   "color": {
     "$type": "color",
     "surface": { "page": { "$value": "{color.palette.gray-900}" } },
-    "text": { "default": { "$value": "{color.palette.gray-50}" } },
-    "action": {
+    "text": {
+      "default": { "$value": "{color.palette.gray-50}" },
+      "muted": { "$value": "{color.palette.gray-300}" }
+    },
+    "field": {
+      "background": { "$value": "{color.palette.gray-900}" },
+      "border": { "$value": "{color.palette.gray-300}" }
+    },
+    "feedback": {
+      "danger": { "text": { "$value": "{color.palette.red-300}" } }
+    },    "action": {
       "primary": {
         "background": { "$value": "{color.palette.blue-300}" },
         "text": { "$value": "{color.palette.gray-900}" }

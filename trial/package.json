@@ -15,15 +15,18 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "tokens:build": "tz build",
-    "tokens:check": "node scripts/check-tokens.mjs",
     "test:stories": "vitest run --project=storybook",
-    "check": "pnpm run tokens:check && pnpm run lint && pnpm run build && pnpm run test:stories"
+    "check": "node .ui-skills/scripts/ui-check.mjs level fast",
+    "check:fast": "node .ui-skills/scripts/ui-check.mjs level fast",
+    "check:slow": "node .ui-skills/scripts/ui-check.mjs level slow"
   },
   "dependencies": {
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
     "@storybook/addon-a11y": "11.0.2",
     "@storybook/addon-docs": "11.0.2",
     "@storybook/addon-vitest": "11.0.2",
@@ -42,6 +45,7 @@
     "storybook": "11.0.2",
     "typescript": "7.0.2",
     "vite": "8.4.1",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
   }
 }

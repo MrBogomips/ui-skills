@@ -1,23 +1,42 @@
-// Token checks:
+#!/usr/bin/env node
+// Token checks, run from the project root:
 // 1. lint the tokens once per context of every modifier (the linter only reads
 //    the default context of a resolver document);
 // 2. rebuild the outputs and fail when they differ from the committed files.
+// Exit status: 0 passed, 1 failed, 3 not run.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { EXIT, NOT_RUN, NotRunError } from './lib/outcome.mjs'
+import { loadSettings, setting } from './lib/project.mjs'
 
-const root = path.join(import.meta.dirname, '..')
-const tokensDir = path.join(root, 'tokens')
-const resolverFile = 'tokens.resolver.json'
-const outputDir = path.join(root, 'src', 'tokens')
+const root = process.cwd()
+let tokensDir, resolverFile, outputDir
+try {
+  const settings = loadSettings(root)
+  const resolver = path.join(root, setting(settings, 'tokens_resolver'))
+  tokensDir = path.dirname(resolver)
+  resolverFile = path.basename(resolver)
+  outputDir = path.join(root, setting(settings, 'tokens_out'))
+} catch (error) {
+  if (!(error instanceof NotRunError)) throw error
+  console.error(`tokens: not run (${error.message})`)
+  process.exit(EXIT[NOT_RUN])
+}
 
 // The CLI entry file, started with the current Node.js binary so that the
 // script does not depend on the shell or on the platform's executable shims.
 function terrazzoCli() {
-  const require = createRequire(import.meta.url)
-  const manifestPath = require.resolve('@terrazzo/cli/package.json')
+  const require = createRequire(path.join(root, 'package.json'))
+  let manifestPath
+  try {
+    manifestPath = require.resolve('@terrazzo/cli/package.json')
+  } catch {
+    console.error('tokens: not run (@terrazzo/cli is not installed in the project)')
+    process.exit(EXIT[NOT_RUN])
+  }
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   return path.join(path.dirname(manifestPath), manifest.bin.tz)
 }
@@ -70,7 +89,7 @@ function outputsAreCurrent() {
   if (changed === '') return true
   console.error(
     `Generated token files differ from the committed ones:\n${changed}\n` +
-      'They are build outputs: change the files in tokens/ and run "pnpm run tokens:build".',
+      `They are build outputs: change the token source in ${path.relative(root, tokensDir)}/ and rebuild them.`,
   )
   return false
 }

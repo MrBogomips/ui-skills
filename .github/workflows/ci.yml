@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -31,18 +32,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: MrBogomips/filierai-hub@v0.1.0
+      - uses: MrBogomips/filierai-hub@v0.2.0
         with:
           mode: plugin
 
-  trial:
-    name: Trial project
+  fast:
+    name: Trial project, fast level
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: trial
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v6
         with:
           package_json_file: trial/package.json
@@ -53,7 +56,58 @@ jobs:
           cache-dependency-path: trial/pnpm-lock.yaml
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Check that the trial runs the plugin's scripts unchanged
+        run: diff -r --exclude=test ../skills/ui-check/scripts .ui-skills/scripts
+      - name: Test the plugin's scripts
+        run: node --test '../skills/ui-check/scripts/test/*.test.mjs'
       - name: Install the test browser
         run: pnpm exec playwright install --with-deps chromium
-      - name: Check tokens, lint, build and story tests
-        run: pnpm run check
+      - name: Fast level
+        env:
+          UI_CHECK_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD^' }}
+        run: pnpm run check:fast
+
+  slow:
+    name: Trial project, slow level
+    runs-on: ubuntu-latest
+    # References are rendered and compared in the same pinned browser image.
+    container: mcr.microsoft.com/playwright:v1.65.2-noble
+    permissions:
+      contents: write # pushes candidate visual references to a branch of their own
+    defaults:
+      run:
+        working-directory: trial
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        working-directory: .
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: trial/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: trial/pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Slow level
+        id: slow
+        run: |
+          set +e
+          pnpm run check:slow
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+      - name: Push candidate visual references
+        # Only for branches of this repository: a fork's token cannot push.
+        if: >-
+          steps.slow.outputs.status != '0' &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          UI_VISUAL_REFERENCES: write
+          SOURCE: ${{ github.head_ref || github.ref_name }}
+          BASE: ${{ github.base_ref || github.event.repository.default_branch }}
+        run: ../scripts/push-visual-references.sh
+      - name: Outcome
+        run: exit "${{ steps.slow.outputs.status }}"

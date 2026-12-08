@@ -3,32 +3,60 @@
 Claude Code plugin with skills for the frontend flow: design tokens, UI kit, features, prototypes and checks.
 The guide stack is React, TypeScript, Storybook and Playwright.
 
-## Status
+## Skills
 
-The plugin does not release any skill yet. This repository currently holds:
+| Skill | What it does |
+|-------|--------------|
+| `ui-tokens` | Changes the DTCG design tokens and keeps the compiled outputs and the token checks in step |
+| `ui-kit` | Adds or changes a kit component: proposal, contract before markup, stories for every variant, state and keyboard requirement |
+| `ui-feature` | Builds a screen from the kit: decides the path (composition, component, new flow), writes and gets approval for the state matrix, one page story per state |
+| `ui-check` | Installs and runs the two check levels and reads their reports |
 
-- the plugin manifest and the suite declaration (`filierai.yml`), checked in CI;
-- `trial/`, a minimal project that exercises the toolchain the plugin will configure.
+The `ui-reviewer` agent reviews a pull request read-only for what the checks cannot see: near-duplicate
+components, views that know about data, incomplete state matrices, assertions that verify nothing.
+
+Each skill keeps the project's choices in `.ui-skills/<skill>.md`, created at first use. Rule catalogs, pattern
+cards and the list of checks are under `skills/<skill>/references/`.
+
+## Checks
+
+The check scripts are in `skills/ui-check/scripts/`: Node.js, copied into the project's `.ui-skills/scripts/`.
+They exit with 0 when the check passed, 1 when it failed and 3 when it did not run: a check that did not run is
+never reported as passed.
+
+- **Fast level**, at every close, within two minutes: Storybook version and skills, tokens, the linter, style and
+  boundary rules against a frozen baseline, types, coverage of contracts and state matrices by stories with
+  assertions, the path of the change, story tests with accessibility as an error.
+- **Slow level**, in CI on every pull request: visual regression of kit stories and key pages, end-to-end flows
+  with a page accessibility scan.
+
+Defenses keep a change from turning its own checks green:
+
+- a feature declared as a composition fails when its diff touches the kit;
+- a feature change may not touch the checks, their configuration, thresholds, baselines or visual references;
+- visual references are rendered only in CI, in a pinned browser image, and change in a pull request of their
+  own: when a story has no reference, CI pushes candidate images to `visual-references/<branch>` for a person to
+  review;
+- frozen violations, inline rule disables and skipped tests can only decrease.
 
 ## Trial project
 
-`trial/` is a small React, TypeScript and Vite application with one kit component. It shows the setup the skills
-will produce in a target project:
+`trial/` is a small React, TypeScript and Vite application set up as the skills set up a project:
 
-- **Storybook 11 with its official skills.** The skills are installed with the Storybook tooling and committed
-  as they are; `skills-lock.json` records their version, which matches the Storybook version in `package.json`.
-- **Story tests with accessibility as an error.** Stories run as tests in a real browser, and an accessibility
-  violation fails the run.
-- **Design tokens in the DTCG 2025.10 format.** `tokens/` is the only source: a resolver document combines the
-  base tokens with a light and a dark theme. Terrazzo compiles it to CSS variables and typed JavaScript in
-  `src/tokens/`, lints the tokens in every theme, and the check fails when a generated file was edited by hand.
+- a kit of components in `src/kit/`, with contracts in `ui/contracts/` and approved proposals in
+  `ui/proposals/`;
+- Storybook 11 with its official skills, installed with the Storybook tooling and recorded in
+  `skills-lock.json`;
+- design tokens in the DTCG 2025.10 format in `tokens/`, compiled by Terrazzo to CSS variables and typed
+  JavaScript in `src/tokens/`, with a light and a dark theme;
+- the tailoring files and the copied check scripts in `.ui-skills/`.
 
 Requirements: Node.js 22.12 or later and pnpm.
 
 ```sh
 pnpm --dir trial install --frozen-lockfile
 pnpm --dir trial exec playwright install chromium
-pnpm --dir trial run check        # tokens, lint, build, story tests
+pnpm --dir trial run check        # fast level
 pnpm --dir trial run storybook    # browse the stories
 ```
 

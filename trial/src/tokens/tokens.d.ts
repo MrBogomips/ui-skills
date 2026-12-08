@@ -28,6 +28,9 @@ export interface Tokens {
   "color.action.secondary.background": Color;
   "color.action.secondary.border": Color;
   "color.action.secondary.text": Color;
+  "color.feedback.danger.text": Color;
+  "color.field.background": Color;
+  "color.field.border": Color;
   "color.focus.ring": Color;
   "color.palette.blue-300": Color;
   "color.palette.blue-700": Color;
@@ -44,11 +47,13 @@ export interface Tokens {
   "color.palette.white": Color;
   "color.surface.page": Color;
   "color.text.default": Color;
+  "color.text.muted": Color;
   "radius.control": Dimension;
   "space.control.medium.block": Dimension;
   "space.control.medium.inline": Dimension;
   "space.control.small.block": Dimension;
   "space.control.small.inline": Dimension;
+  "space.field.gap": Dimension;
   "space.page": Dimension;
   "space.scale.1": Dimension;
   "space.scale.2": Dimension;

@@ -7,7 +7,15 @@ official skills, story tests with accessibility checks, and design tokens compil
 - `tokens/` is the only source of the design tokens. `src/tokens/` is generated: change `tokens/` and run
   `pnpm run tokens:build`.
 - Components use semantic tokens (`--color-action-*`, `--space-control-*`), never palette or scale values.
-- `pnpm run check` runs the token checks, the lint, the build and the story tests.
+- `pnpm run check` runs the fast level: toolchain, tokens, lint, style and boundary rules, types, coverage of
+  contracts and state matrices, the path of the change, story tests. Exit 3 means a part did not run: it is
+  not a pass. The slow level (`pnpm run check:slow`: visual regression and end-to-end) runs only in CI.
+- Kit components live in `src/kit/<Component>/`, each with a contract in `ui/contracts/` and an approved
+  proposal in `ui/proposals/`. Features live in `src/features/<feature>/`, each with its state matrix in
+  `ui/features/<feature>/states.md`.
+- `.ui-skills/` holds the tailoring of each skill and a copy of the plugin's check scripts: never edit the copy.
+- Never write `ui/visual/` or `ui/violations/` in a feature change: CI renders the references, and the baseline
+  changes in a change of its own.
 - The skills in `.claude/skills/` and `.agents/skills/` are the official Storybook skills, installed for the
   Storybook version in `package.json` and recorded in `skills-lock.json`. Do not edit them. When Storybook
   changes version, reinstall them from this folder, with the new version in the tag:
