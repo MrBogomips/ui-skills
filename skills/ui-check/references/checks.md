@@ -34,6 +34,8 @@ Commands run from the project root. Exit status: 0 passed, 1 failed, 3 not run, 
   story tests with accessibility as an error. Budget: two minutes.
 - **Slow level**, in CI and on pull requests only: builds, `visual` and `e2e`. Outside CI it is not run.
 - `visual` compares kit stories and key pages with `visual_dir`. A story without a reference makes it not run.
-  `visual --update` refuses to run unless the CI references job sets `UI_VISUAL_REFERENCES=write`.
+  `visual --update` refuses to run unless the CI references job sets `UI_VISUAL_REFERENCES=write`; it writes
+  only missing references and those that differ beyond the comparison threshold, and removes references without
+  a story.
 - The parts of each level are listed in the tailoring (`levels`); every part reports in the format of the
   reviewer report, closed by the findings block with `source: check`.
