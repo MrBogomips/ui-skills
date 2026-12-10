@@ -11,8 +11,12 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { EXIT, NOT_RUN, NotRunError } from './lib/outcome.mjs'
 import { loadSettings, setting } from './lib/project.mjs'
+import { startRun } from './lib/trace.mjs'
 
 const root = process.cwd()
+const trace = startRun({ skill: 'ui-tokens', script: 'skills/ui-check/scripts/check-tokens.mjs' })
+// Every way out of the script ends in process.exit: the event is written once, with the final status.
+process.on('exit', (code) => trace.end(code))
 let tokensDir, resolverFile, outputDir
 try {
   const settings = loadSettings(root)

@@ -4,8 +4,11 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { NotRunError } from './outcome.mjs'
 
-const TAILORING_DIR = '.ui-skills'
-const SETTINGS_FENCE = /^```ya?ml settings[ \t]*\n([\s\S]*?)^```/m
+export const TAILORING_DIR = '.ui-skills'
+/** YAML front matter at the top of a Markdown file. */
+export const FRONT_MATTER = /^---\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/
+/** Settings block in the body: the earlier form of a tailoring file. */
+export const SETTINGS_FENCE = /^```ya?ml settings[ \t]*\n([\s\S]*?)^```/m
 const SKIPPED_DIRS = new Set(['node_modules', '.git', 'dist', 'storybook-static', 'test-results'])
 
 /** Loads a package from the project's own dependencies, not from the plugin. */
@@ -29,16 +32,28 @@ export function parseYaml(root, text, where) {
   }
 }
 
-/** Reads the settings block of every tailoring file and merges them; keys are unique across skills. */
-export function loadSettings(root) {
+/** Names of the tailoring files of the project, sorted. */
+export function tailoringFiles(root) {
   const dir = path.join(root, TAILORING_DIR)
   if (!existsSync(dir)) throw new NotRunError(`no tailoring folder ${TAILORING_DIR}/ in ${root}`)
+  return readdirSync(dir).filter((n) => n.endsWith('.md')).sort()
+}
+
+/** Reads the front matter of every tailoring file and merges them; keys are unique across skills. */
+export function loadSettings(root) {
   const settings = {}
-  for (const name of readdirSync(dir).filter((n) => n.endsWith('.md')).sort()) {
+  for (const name of tailoringFiles(root)) {
     const rel = `${TAILORING_DIR}/${name}`
-    const match = readFileSync(path.join(dir, name), 'utf8').match(SETTINGS_FENCE)
+    const text = readFileSync(path.join(root, rel), 'utf8')
+    if (SETTINGS_FENCE.test(text)) {
+      throw new NotRunError(`${rel} is in an earlier form, with its settings in a fenced block: convert it with "node ${TAILORING_DIR}/scripts/ui-check.mjs tailoring --convert"`)
+    }
+    const match = text.match(FRONT_MATTER)
     if (!match) continue
-    const values = parseYaml(root, match[1], rel)
+    const values = parseYaml(root, match[1] ?? '', rel)
+    if (typeof values !== 'object' || Array.isArray(values)) {
+      throw new NotRunError(`${rel}: the front matter is not a mapping of keys and values`)
+    }
     for (const [key, value] of Object.entries(values)) {
       if (key in settings) throw new NotRunError(`${rel}: setting "${key}" is already set by another skill`)
       settings[key] = value
@@ -57,9 +72,9 @@ export function setting(settings, key) {
 /** Splits a Markdown file into its YAML front matter and its body. */
 export function readFrontMatter(root, rel) {
   const text = readFileSync(path.join(root, rel), 'utf8')
-  const match = text.match(/^---\n([\s\S]*?)\n---\n?/)
+  const match = text.match(FRONT_MATTER)
   if (!match) return { header: null, body: text }
-  return { header: parseYaml(root, match[1], rel), body: text.slice(match[0].length) }
+  return { header: parseYaml(root, match[1] ?? '', rel), body: text.slice(match[0].length) }
 }
 
 /** Every file under a folder of the project, as paths relative to the project root with forward slashes. */

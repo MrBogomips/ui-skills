@@ -12,3 +12,4 @@ Each rule has a stable ID and a fixed severity: **high** lets a defect reach use
 | UI-D4 | high | A level gives one outcome; a part that did not run makes it "not run", never passed. | both levels | — | — | the level runner; reviewer reads `not_run` |
 | UI-D5 | medium | Kit stories and key pages match their approved visual references. | kit stories, stories tagged `key_page_tag` | other stories | — | check `visual` |
 | UI-D6 | low | Storybook is in the supported major version, and its official skills are installed for the installed version. | the project | — | `storybook_major` | check `toolchain` |
+| UI-D7 | medium | Every tailoring file keeps the values scripts read in its YAML front matter; a file in an earlier form, with a settings block in the body, is converted keeping every value. No key is set by two files. | `.ui-skills/*.md` | — | — | check `tailoring` |

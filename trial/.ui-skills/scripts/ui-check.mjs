@@ -11,7 +11,9 @@ import { combine, EXIT, FAIL, NOT_RUN, NotRunError, outcomeOfExit, PASS, USAGE_E
 import { loadSettings, setting } from './lib/project.mjs'
 import { applyBaseline, countViolations, readBaseline, writeBaseline } from './lib/ratchet.mjs'
 import { printCheck } from './lib/report.mjs'
+import { convertTailoring, inspectTailoring } from './lib/tailoring.mjs'
 import { checkToolchain } from './lib/toolchain.mjs'
+import { startRun } from './lib/trace.mjs'
 import { compareReferences, existingReferences, visualContext, visualStories } from './lib/visual.mjs'
 
 const USAGE = `usage: ui-check.mjs <command> [options]
@@ -19,10 +21,13 @@ const USAGE = `usage: ui-check.mjs <command> [options]
   coverage                     contracts and state matrices covered by stories with assertions
   diff [--base <ref>]          path of the feature and files a feature change may not touch
   toolchain                    supported Storybook version and its official skills
+  tailoring [--convert]        form of the tailoring files; --convert rewrites an earlier form
   visual [--update]            visual regression of kit stories and key pages (CI only)
   level <name>                 runs the parts of a level and gives one outcome`
 
 const root = process.cwd()
+const trace = startRun({ skill: 'ui-check', script: 'skills/ui-check/scripts/ui-check.mjs' })
+const traceFields = {}
 const outcomeOf = (findings) => (findings.length > 0 ? FAIL : PASS)
 
 function optionValue(args, name) {
@@ -63,6 +68,16 @@ function diff(settings, args) {
 function toolchain(settings) {
   const { findings, notes } = checkToolchain(root, settings)
   return printCheck('toolchain', { outcome: outcomeOf(findings), findings, notes })
+}
+
+function tailoring(args) {
+  if (args.includes('--convert')) {
+    const converted = convertTailoring(root)
+    const notes = converted.length ? converted.map((rel) => `${rel} converted: its settings are now its front matter`) : ['no file in an earlier form']
+    return printCheck('tailoring', { outcome: PASS, notes })
+  }
+  const findings = inspectTailoring(root)
+  return printCheck('tailoring', { outcome: outcomeOf(findings), findings })
 }
 
 function runCommand(command, env = {}) {
@@ -117,9 +132,11 @@ function level(settings, args) {
   for (const { part, run } of parts) {
     const started = Date.now()
     const outcome = ciOnly && process.env.CI !== 'true' ? NOT_RUN : outcomeOfExit(runCommand(run))
-    rows.push({ part, outcome, seconds: ((Date.now() - started) / 1000).toFixed(1) })
+    const ms = Date.now() - started
+    rows.push({ part, outcome, ms, seconds: (ms / 1000).toFixed(1) })
   }
   const overall = combine(rows.map((r) => r.outcome))
+  traceFields.phases = rows.map((r) => ({ name: r.part, duration_ms: r.ms, outcome: traceOutcomeOf[r.outcome] }))
   writeSummary(name, rows, overall)
   const budget = settings.level_budget_seconds?.[name]
   const total = rows.reduce((sum, r) => sum + Number(r.seconds), 0)
@@ -127,21 +144,27 @@ function level(settings, args) {
   return EXIT[overall]
 }
 
+const traceOutcomeOf = { [PASS]: 'ok', [FAIL]: 'failed', [NOT_RUN]: 'not_run' }
 const COMMANDS = { 'ui-lint': uiLint, coverage, diff, toolchain, visual, level }
+const WITHOUT_SETTINGS = { tailoring }
 
 function main(argv) {
   const [command, ...args] = argv
   const run = COMMANDS[command]
-  if (!run) {
+  const runAlone = WITHOUT_SETTINGS[command]
+  if (!run && !runAlone) {
     console.error(USAGE)
     return USAGE_ERROR
   }
+  traceFields.command = command
   try {
-    return run(loadSettings(root), args)
+    return runAlone ? runAlone(args) : run(loadSettings(root), args)
   } catch (error) {
     if (!(error instanceof NotRunError)) console.error(error.stack)
     return printCheck(command, { outcome: NOT_RUN, reason: error.message })
   }
 }
 
-process.exitCode = main(process.argv.slice(2))
+const status = main(process.argv.slice(2))
+process.exitCode = status
+trace.end(status, traceFields)
