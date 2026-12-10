@@ -20,8 +20,9 @@ which keeps every value, and tell the user. Keep the keys you do not know.
 4. **Component and stories** in `kit_dir/<Component>/`, styles with semantic tokens only and class names that
    start with `kit_class_prefix`. Write the stories with the official skill `write-stories`: one per contract
    entry, each with a `play` that asserts what the user sees; keyboard entries drive the keyboard.
-5. **Checks:** run the fast level (`pnpm run check:fast`, or the commands of
-   [references/checks.md](references/checks.md)) until it passes. Rules: [references/rules.md](references/rules.md).
+5. **Checks:** run the fast level on what the change reaches (`node .ui-skills/scripts/ui-check.mjs level fast
+   --changed`, or the commands of [references/checks.md](references/checks.md)) until it passes; CI runs it in
+   full on the pull request. Rules: [references/rules.md](references/rules.md).
 6. After the change reaches the default branch, record the reference in `patterns_dir/<pattern>.md` from
    [assets/pattern-reference.md](assets/pattern-reference.md), with that branch's commit.
 

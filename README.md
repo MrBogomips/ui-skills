@@ -31,6 +31,12 @@ appends one event, with names, times and outcomes only, to `ui-skills.jsonl` in 
 - **Slow level**, in CI on every pull request: visual regression of kit stories and key pages, end-to-end flows
   with a page accessibility scan.
 
+Each run is sized to the change it checks, and the full run moves rather than disappears. On a pull request the
+slow level runs only the parts the change reaches; on the integration branch, and before a promotion, every level
+runs in full. `level fast --changed` runs the fast level on the changed files, while CI runs it in full on every
+pull request. A path no part declares makes the whole level run. CI caches are written only from the integration
+branch.
+
 Defenses keep a change from turning its own checks green:
 
 - a feature declared as a composition fails when its diff touches the kit;

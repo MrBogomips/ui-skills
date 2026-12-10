@@ -36,9 +36,10 @@ export function writeBaseline(root, rel, counts) {
 
 /**
  * Applies the baseline. Every violation of a file and rule whose count grew is new: all of them are reported,
- * since lines move and the new one cannot be told from the frozen ones.
+ * since lines move and the new one cannot be told from the frozen ones. With a `scope`, only the files in it were
+ * scanned: the frozen counts of the other files are left alone.
  */
-export function applyBaseline(violations, baseline) {
+export function applyBaseline(violations, baseline, scope = null) {
   const counts = countViolations(violations)
   const grown = []
   const shrunk = []
@@ -49,6 +50,7 @@ export function applyBaseline(violations, baseline) {
     }
   }
   for (const [file, rules] of Object.entries(baseline)) {
+    if (scope && !scope.has(file)) continue
     for (const [rule, frozen] of Object.entries(rules)) {
       const n = counts[file]?.[rule] ?? 0
       if (n < frozen) shrunk.push(`${file} ${rule}: ${frozen} frozen, ${n} left`)

@@ -2,10 +2,10 @@
 checks:
   - id: fast-level
     run: "node .ui-skills/scripts/ui-check.mjs level fast"
-    rules: [UI-D4]
+    rules: [UI-D4, UI-D8, UI-D9]
   - id: slow-level
     run: "node .ui-skills/scripts/ui-check.mjs level slow"
-    rules: [UI-D4]
+    rules: [UI-D4, UI-D8]
   - id: tailoring
     run: "node .ui-skills/scripts/ui-check.mjs tailoring"
     rules: [UI-D7]
@@ -33,9 +33,21 @@ checks:
 
 Commands run from the project root. Exit status: 0 passed, 1 failed, 3 not run, 2 wrong usage.
 
-- **Fast level**, at every close: form of the tailoring files, toolchain, tokens, the project's linter, `ui-lint`, types, `coverage`, `diff`,
-  story tests with accessibility as an error. Budget: two minutes.
-- **Slow level**, in CI and on pull requests only: builds, `visual` and `e2e`. Outside CI it is not run.
+- **Depth.** On the integration branch (`integration_branch`), and on a change going into a promotion branch, every
+  level runs in full and blocks. Elsewhere a level in `changed_levels` runs only the parts the change reaches: a
+  part with `when` runs when the change touches one of those paths, and pulls in the parts in its `needs`. A path
+  that neither a `when` nor `unchecked_paths` lists, a change to `.ui-skills/`, or a base that cannot be resolved
+  runs every part. `--full` and `--changed` force the depth. Skipped parts are reported as skipped, with where
+  they run in full.
+- **Changed mode** (`level fast --changed`): a part with `changed` runs that command instead of `run`, with
+  `{files}` the changed files it accepts (`files`) and `{base}` the base of the change. When a changed file is
+  outside `files`, such as a configuration file, the part runs in full. `ui-lint <files>` scans only those files
+  against the baseline.
+- **Fast level**, at every close, in changed mode; in full in CI on every pull request: form of the tailoring
+  files, toolchain, tokens, the project's linter, `ui-lint`, types, `coverage`, `diff`, story tests with
+  accessibility as an error. Budget: two minutes.
+- **Slow level**, in CI only: builds, `visual` and `e2e`; on a pull request only the parts the change reaches, on
+  the integration branch in full. Outside CI it is not run.
 - `visual` compares kit stories and key pages with `visual_dir`. A story without a reference makes it not run.
   `visual --update` refuses to run unless the CI references job sets `UI_VISUAL_REFERENCES=write`; it writes
   only missing references and those that differ beyond the comparison threshold, and removes references without

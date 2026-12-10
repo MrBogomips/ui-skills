@@ -27,21 +27,56 @@ protected_in_feature_changes:
   - /scripts/**
 ci_only_levels: [slow]
 level_budget_seconds: {fast: 120}
+# How deep each level goes (principle 18). On the integration branch, and on a change going into a promotion
+# branch, every level runs in full. Elsewhere the levels in changed_levels run only the parts the change reaches.
+integration_branch: main
+promotion_branches: []
+changed_levels: [slow]
+# Paths no part needs. Any other path that no part lists in `when` makes the whole level run.
+unchecked_paths: ['**/*.md', docs/**, .agents/**, .claude/**, .gitignore, skills-lock.json]
+# A part runs when the change touches a path in its `when`, or always without `when`; it also runs the parts in
+# its `needs`. With --changed, `changed` replaces `run`: {files} becomes the changed files that match `files`
+# (`run` is used when a changed file does not match), {base} the base of the change.
 levels:
   fast:
     - {part: tailoring, run: node .ui-skills/scripts/ui-check.mjs tailoring}
     - {part: toolchain, run: node .ui-skills/scripts/ui-check.mjs toolchain}
-    - {part: tokens, run: node .ui-skills/scripts/check-tokens.mjs}
-    - {part: lint, run: pnpm exec oxlint --deny-warnings}
-    - {part: ui-lint, run: node .ui-skills/scripts/ui-check.mjs ui-lint}
-    - {part: types, run: pnpm exec tsc -b}
-    - {part: coverage, run: node .ui-skills/scripts/ui-check.mjs coverage}
+    - part: tokens
+      run: node .ui-skills/scripts/check-tokens.mjs
+      when: [tokens/**, src/tokens/**, terrazzo.config.ts, package.json, pnpm-lock.yaml]
+    - part: lint
+      run: pnpm exec oxlint --deny-warnings
+      changed: pnpm exec oxlint --deny-warnings {files}
+      files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx', '**/*.mjs']
+      when: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx', '**/*.mjs', .oxlintrc.json, package.json, pnpm-lock.yaml]
+    - part: ui-lint
+      run: node .ui-skills/scripts/ui-check.mjs ui-lint
+      changed: node .ui-skills/scripts/ui-check.mjs ui-lint {files}
+      files: ['**/*.css', '**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx', '**/*.mjs', '**/*.cjs']
+      when: [src/**, tests/**, .storybook/**, ui/violations/**]
+    - part: types
+      run: pnpm exec tsc -b
+      when: ['**/*.ts', '**/*.tsx', 'tsconfig*.json', package.json, pnpm-lock.yaml]
+    - part: coverage
+      run: node .ui-skills/scripts/ui-check.mjs coverage
+      when: [src/kit/**, src/features/**, ui/contracts/**, ui/proposals/**, ui/features/**]
     - {part: diff, run: node .ui-skills/scripts/ui-check.mjs diff}
-    - {part: stories, run: pnpm exec vitest run --project=storybook}
+    - part: stories
+      run: pnpm exec vitest run --project=storybook
+      changed: pnpm exec vitest run --project=storybook --changed {base} --passWithNoTests
+      when: [src/**, .storybook/**, tokens/**, '*.ts', package.json, pnpm-lock.yaml]
   slow:
-    - {part: build, run: pnpm run build && pnpm run build-storybook --quiet}
-    - {part: visual, run: node .ui-skills/scripts/ui-check.mjs visual}
-    - {part: e2e, run: pnpm exec playwright test --project=e2e}
+    - part: build
+      run: pnpm run build && pnpm run build-storybook --quiet
+      when: [src/**, .storybook/**, tokens/**, index.html, public/**, '*.ts', 'tsconfig*.json', package.json, pnpm-lock.yaml]
+    - part: visual
+      run: node .ui-skills/scripts/ui-check.mjs visual
+      when: [src/**, .storybook/**, tokens/**, ui/visual/**, tests/visual/**, playwright.config.ts, package.json, pnpm-lock.yaml]
+      needs: [build]
+    - part: e2e
+      run: pnpm exec playwright test --project=e2e
+      when: [src/**, tests/e2e/**, index.html, public/**, '*.ts', package.json, pnpm-lock.yaml]
+      needs: [build]
 ---
 
 # ui-check tailoring
@@ -53,3 +88,6 @@ Checks of this project, in two levels. Written by the ui-check skill; scripts re
 - Step 3 of 3: tokens and lint, Storybook with the state matrices and the fast level, visual references and the
   slow level.
 - The slow level runs only in CI: visual references are rendered there, in a pinned browser image.
+- On a pull request into `main` the slow level runs only the parts the change reaches; on `main` it runs in full.
+  A defect that a full run finds after a reduced one passed is a scope miss: add its path to the `when` of the
+  part that found it.
