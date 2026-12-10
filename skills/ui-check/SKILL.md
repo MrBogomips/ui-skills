@@ -15,17 +15,31 @@ project's `.ui-skills/scripts/`, create the tailoring from [assets/tailoring.md]
 `yaml`, `@playwright/test` and `@axe-core/playwright` as exact dev dependencies, create
 `violations_baseline` with `node .ui-skills/scripts/ui-check.mjs ui-lint --update-baseline`, and point the
 project's `check` script at `node .ui-skills/scripts/ui-check.mjs level fast`. Show the diff before writing.
+In the project's CI, run the full fast level on every pull request and on the integration branch, and the slow
+level on both; save CI caches (package store, browsers) only from runs on the integration branch, and only restore
+them elsewhere (UI-D10). Fill `when` for each part from what it really reads: a path no part declares makes the
+whole level run.
 After copying new scripts, run `tailoring`: a file in an earlier form makes every check not run.
 
 **Traces.** When `HARNESS_TRACE_DIR` names an absolute folder, every run of the scripts appends one event to
 `ui-skills.jsonl` there: names, times and outcomes only. Without the variable nothing is written.
 
-**Fast level**, before saying a change is done: `node .ui-skills/scripts/ui-check.mjs level fast`.
+**Proportionate verification.** Size every run to the change, and say where the full one runs (UI-D8, UI-D9):
+- before saying a change is done, run the fast level on what the change reaches:
+  `node .ui-skills/scripts/ui-check.mjs level fast --changed`. CI runs the full fast level on the pull request;
+  run `level fast` in full yourself when the change touches `.ui-skills/`, the toolchain or shared configuration;
+- the slow level runs in CI only: on a pull request the parts the change reaches, on the integration branch every
+  part. Skipped parts are listed as skipped, never as passed;
+- when a full run finds a defect a reduced run let through, record the scope miss: add the path to the `when` of
+  the part that found it, in a change of its own, with a test of the case (UI-D11). Judge any change to the
+  selection on the traces of earlier runs, and revert it if it makes things worse.
+
+**Reading a level.**
 - Exit 1: fix the red part. Exit 3: a part did not run; it is not a pass. Say which and why.
 - Never make a check pass by changing the check: no edits to the tailoring, the linter configuration, the
   baseline, thresholds or references in a feature change (UI-D2), no disables, no skipped tests.
 
-**Slow level** runs in CI only. When CI reports new or changed stories without a reference, it pushes the
+**Visual references.** When CI reports new or changed stories without a reference, it pushes the
 candidate images to `visual-references/<branch>`: tell the user to open that pull request, review the images
 and merge it before the change. Never render references locally.
 

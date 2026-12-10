@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { test } from 'node:test'
 import { SEVERITY } from '../lib/rules.mjs'
-import { parseYaml } from '../lib/project.mjs'
+import { parseYaml, PLUGIN_KEYS } from '../lib/project.mjs'
 
 const skillsDir = path.join(import.meta.dirname, '..', '..', '..')
 const skills = readdirSync(skillsDir).filter((s) => existsSync(path.join(skillsDir, s, 'references', 'rules.md')))
@@ -24,6 +24,16 @@ function catalog() {
 
 test('the severities in the scripts equal the rule catalogs', () => {
   assert.deepEqual(SEVERITY, catalog())
+})
+
+test('the keys the scripts own equal the keys of the tailoring templates', () => {
+  const keys = new Set()
+  for (const skill of skills) {
+    const rel = path.join(skill, 'assets', 'tailoring.md')
+    const text = readFileSync(path.join(skillsDir, rel), 'utf8')
+    for (const key of Object.keys(parseYaml(process.cwd(), text.match(/^---\n([\s\S]*?)\n---/)[1], rel))) keys.add(key)
+  }
+  assert.deepEqual([...PLUGIN_KEYS].sort(), [...keys].sort())
 })
 
 test('every check answers rules of the catalogs', () => {

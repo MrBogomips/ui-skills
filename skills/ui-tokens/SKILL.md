@@ -16,7 +16,9 @@ keys you do not know.
 2. Components get **semantic** tokens: name them by role (`color.feedback.danger.text`), alias a primitive, and
    give them a value in every theme. A primitive token (`primitive_token_prefixes`) is never used in a style.
 3. A new text and background pair goes into the contrast pairs of the token linter's configuration.
-4. Rebuild, then run the checks of [references/checks.md](references/checks.md). Rules:
+4. Rebuild, then run the checks of [references/checks.md](references/checks.md), or the fast level on what
+   the change reaches (`node .ui-skills/scripts/ui-check.mjs level fast --changed`): a token change reaches the
+   tokens, the styles and the stories. CI runs the full fast level on the pull request. Rules:
    [references/rules.md](references/rules.md).
 
 The token linter checks only the default theme of a resolver document: the `tokens` check lints each theme in

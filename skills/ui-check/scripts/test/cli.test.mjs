@@ -8,7 +8,7 @@ import { project, SETTINGS } from './helpers.mjs'
 
 const CLI = path.join(import.meta.dirname, '..', 'ui-check.mjs')
 const run = (root, args, env = {}) =>
-  spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, CI: '', ...env } })
+  spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, CI: '', GITHUB_STEP_SUMMARY: '', ...env } })
 
 test('outcomes combine: a failure fails, a part not run is never green', () => {
   assert.equal(combine(['pass', 'pass']), 'pass')
@@ -50,6 +50,20 @@ test('the ratchet fails on a new violation and passes once frozen', () => {
   assert.equal(run(root, ['ui-lint']).status, 1)
   assert.equal(run(root, ['ui-lint', '--update-baseline']).status, 0)
   assert.equal(run(root, ['ui-lint']).status, 0)
+})
+
+test('ui-lint on given files judges only those files against the baseline', () => {
+  const baseline = { version: 1, counts: { 'src/a.css': { 'UI-T3': 1 }, 'src/c.css': { 'UI-T3': 2 } } }
+  const root = project({
+    'src/a.css': '.a { color: #fff; }',
+    'src/b.css': '.b { color: #000; }',
+    'ui/violations/baseline.json': JSON.stringify(baseline),
+  })
+  const onlyA = run(root, ['ui-lint', 'src/a.css'])
+  assert.equal(onlyA.status, 0)
+  assert.doesNotMatch(onlyA.stdout, /can be lowered/)
+  assert.equal(run(root, ['ui-lint', 'src/b.css']).status, 1)
+  assert.equal(run(root, ['ui-lint', '--update-baseline', 'src/a.css']).status, 2)
 })
 
 test('an unknown command is a usage error', () => {

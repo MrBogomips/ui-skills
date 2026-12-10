@@ -52,10 +52,25 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: pnpm
-          cache-dependency-path: trial/pnpm-lock.yaml
+      # Caches are written only by runs on main; pull requests and other branches only restore them.
+      - name: Locate the package store
+        id: store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - name: Restore the package store
+        id: restore-store
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ steps.store.outputs.path }}
+          key: pnpm-store-${{ github.job }}-${{ runner.os }}-${{ hashFiles('trial/pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ github.job }}-${{ runner.os }}-
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Save the package store
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.restore-store.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ steps.store.outputs.path }}
+          key: pnpm-store-${{ github.job }}-${{ runner.os }}-${{ hashFiles('trial/pnpm-lock.yaml') }}
       - name: Check that the trial runs the plugin's scripts unchanged
         run: diff -r --exclude=test ../skills/ui-check/scripts .ui-skills/scripts
       - name: Test the plugin's scripts
@@ -98,10 +113,25 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: pnpm
-          cache-dependency-path: trial/pnpm-lock.yaml
+      # Caches are written only by runs on main; pull requests and other branches only restore them.
+      - name: Locate the package store
+        id: store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - name: Restore the package store
+        id: restore-store
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ steps.store.outputs.path }}
+          key: pnpm-store-${{ github.job }}-${{ runner.os }}-${{ hashFiles('trial/pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ github.job }}-${{ runner.os }}-
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Save the package store
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.restore-store.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ steps.store.outputs.path }}
+          key: pnpm-store-${{ github.job }}-${{ runner.os }}-${{ hashFiles('trial/pnpm-lock.yaml') }}
       - name: Slow level
         id: slow
         run: |

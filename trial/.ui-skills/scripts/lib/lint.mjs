@@ -108,11 +108,12 @@ export function lintContext(settings) {
   }
 }
 
-/** Every violation in the project, before the baseline is applied. */
-export function lintProject(root, ctx) {
+/** Every violation in the project, or in the files of `scope` only, before the baseline is applied. */
+export function lintProject(root, ctx, scope = null) {
   const out = []
   for (const dir of ctx.scanDirs) {
     for (const rel of listFiles(root, dir)) {
+      if (scope && !scope.has(rel)) continue
       if (isUnder(rel, ctx.tokensOut)) continue
       const isCss = rel.endsWith('.css')
       if (!isCss && !CODE.test(rel)) continue

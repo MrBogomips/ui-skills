@@ -18,6 +18,7 @@
     "test:stories": "vitest run --project=storybook",
     "check": "node .ui-skills/scripts/ui-check.mjs level fast",
     "check:fast": "node .ui-skills/scripts/ui-check.mjs level fast",
+    "check:changed": "node .ui-skills/scripts/ui-check.mjs level fast --changed",
     "check:slow": "node .ui-skills/scripts/ui-check.mjs level slow"
   },
   "dependencies": {

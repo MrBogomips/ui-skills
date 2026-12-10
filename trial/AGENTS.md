@@ -9,7 +9,9 @@ official skills, story tests with accessibility checks, and design tokens compil
 - Components use semantic tokens (`--color-action-*`, `--space-control-*`), never palette or scale values.
 - `pnpm run check` runs the fast level: toolchain, tokens, lint, style and boundary rules, types, coverage of
   contracts and state matrices, the path of the change, story tests. Exit 3 means a part did not run: it is
-  not a pass. The slow level (`pnpm run check:slow`: visual regression and end-to-end) runs only in CI.
+  not a pass. `pnpm run check:changed` runs only the parts the change reaches, on the changed files; CI runs the
+  full fast level on every pull request. The slow level (`pnpm run check:slow`: visual regression and
+  end-to-end) runs only in CI: on a pull request the parts the change reaches, on `main` every part.
 - Kit components live in `src/kit/<Component>/`, each with a contract in `ui/contracts/` and an approved
   proposal in `ui/proposals/`. Features live in `src/features/<feature>/`, each with its state matrix in
   `ui/features/<feature>/states.md`.

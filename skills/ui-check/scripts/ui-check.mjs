@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks of the frontend flow, run from the project root. Exit status: 0 passed, 1 failed, 3 not run, 2 usage.
 import { spawnSync } from 'node:child_process'
-import { appendFileSync, rmSync } from 'node:fs'
+import { appendFileSync, existsSync, rmSync } from 'node:fs'
 import path from 'node:path'
 import { checkFeatures, checkKit } from './lib/coverage.mjs'
 import { guardChange, toProjectPaths } from './lib/diff-guard.mjs'
@@ -13,17 +13,22 @@ import { applyBaseline, countViolations, readBaseline, writeBaseline } from './l
 import { printCheck } from './lib/report.mjs'
 import { convertTailoring, inspectTailoring } from './lib/tailoring.mjs'
 import { checkToolchain } from './lib/toolchain.mjs'
+import { branchContext, CHANGED, levelDepth, partCommand, selectParts } from './lib/selection.mjs'
 import { startRun } from './lib/trace.mjs'
 import { compareReferences, existingReferences, visualContext, visualStories } from './lib/visual.mjs'
 
 const USAGE = `usage: ui-check.mjs <command> [options]
-  ui-lint [--update-baseline]  style and boundary rules, inline disables, against the frozen baseline
+  ui-lint [--update-baseline] [files...]
+                               style and boundary rules, inline disables, against the frozen baseline;
+                               with files, only those files
   coverage                     contracts and state matrices covered by stories with assertions
   diff [--base <ref>]          path of the feature and files a feature change may not touch
   toolchain                    supported Storybook version and its official skills
   tailoring [--convert]        form of the tailoring files; --convert rewrites an earlier form
   visual [--update]            visual regression of kit stories and key pages (CI only)
-  level <name>                 runs the parts of a level and gives one outcome`
+  level <name> [--changed|--full] [--base <ref>]
+                               runs the parts of a level and gives one outcome; --changed runs only what
+                               the change reaches, --full every part; by default the branch decides`
 
 const root = process.cwd()
 const trace = startRun({ skill: 'ui-check', script: 'skills/ui-check/scripts/ui-check.mjs' })
@@ -35,8 +40,18 @@ function optionValue(args, name) {
   return i >= 0 ? args[i + 1] : undefined
 }
 
+function baseOf(settings, args) {
+  return optionValue(args, '--base') ?? process.env.UI_CHECK_BASE ?? setting(settings, 'base_ref')
+}
+
 function uiLint(settings, args) {
-  const violations = lintProject(root, lintContext(settings))
+  const only = args.filter((a) => !a.startsWith('--'))
+  const scope = only.length ? new Set(only) : null
+  if (scope && args.includes('--update-baseline')) {
+    console.error('The baseline is rewritten only from a scan of the whole project: run --update-baseline without files.')
+    return USAGE_ERROR
+  }
+  const violations = lintProject(root, lintContext(settings), scope)
   const baselineRel = setting(settings, 'violations_baseline')
   if (args.includes('--update-baseline')) {
     writeBaseline(root, baselineRel, countViolations(violations))
@@ -45,8 +60,9 @@ function uiLint(settings, args) {
       notes: [`baseline ${baselineRel} rewritten with ${violations.length} violations: commit it in a change of its own`],
     })
   }
-  const { grown, shrunk } = applyBaseline(violations, readBaseline(root, baselineRel))
+  const { grown, shrunk } = applyBaseline(violations, readBaseline(root, baselineRel), scope)
   const notes = [`${violations.length} violations, ${violations.length - grown.length} frozen in ${baselineRel}`]
+  if (scope) notes.unshift(`files given: ${scope.size}; the others are not scanned`)
   if (shrunk.length) notes.push(`fewer violations than frozen, the baseline can be lowered: ${shrunk.join('; ')}`)
   return printCheck('ui-lint', { outcome: outcomeOf(grown), findings: grown, notes })
 }
@@ -57,7 +73,7 @@ function coverage(settings) {
 }
 
 function diff(settings, args) {
-  const base = optionValue(args, '--base') ?? process.env.UI_CHECK_BASE ?? setting(settings, 'base_ref')
+  const base = baseOf(settings, args)
   const files = toProjectPaths(changedFiles(root, base), projectPrefix(root))
   const { features, path: actual, findings } = guardChange(root, settings, files)
   const notes = [`${files.length} files changed against ${base}`]
@@ -114,13 +130,50 @@ function visual(settings, args) {
   return printCheck('visual', { outcome, notes, reason })
 }
 
-function writeSummary(name, rows, overall) {
-  const label = { [PASS]: 'passed', [FAIL]: 'failed', [NOT_RUN]: 'not run' }
-  const lines = [`## Level ${name}: ${label[overall]}`, '', '| Part | Outcome | Seconds |', '|---|---|---|']
+const SKIPPED = 'skipped'
+
+function writeSummary(name, rows, overall, notes) {
+  const label = { [PASS]: 'passed', [FAIL]: 'failed', [NOT_RUN]: 'not run', [SKIPPED]: 'skipped' }
+  const lines = [`## Level ${name}: ${label[overall]}`, '', ...notes.map((n) => `- ${n}`), ...(notes.length ? [''] : [])]
+  lines.push('| Part | Outcome | Seconds |', '|---|---|---|')
   for (const r of rows) lines.push(`| ${r.part} | ${label[r.outcome]} | ${r.seconds} |`)
   const text = lines.join('\n')
   process.stdout.write(`\n${text}\n`)
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`)
+}
+
+/** Files the change touches, as project paths; null when the diff cannot be computed. */
+function changeOf(base) {
+  try {
+    return toProjectPaths(changedFiles(root, base), projectPrefix(root))
+  } catch (error) {
+    if (error instanceof NotRunError) return null
+    throw error
+  }
+}
+
+/** Parts to run and their commands; parts left out are skipped, with the reason in the notes. */
+function planLevel(settings, name, parts, args) {
+  const force = args.includes('--changed') ? CHANGED : args.includes('--full') ? 'full' : null
+  const { depth, reason } = levelDepth(settings, name, { ...branchContext(root), force })
+  const notes = [`depth: ${depth} (${reason})`]
+  if (depth !== CHANGED) return { notes, commands: new Map(parts.map((p) => [p.part, p.run])) }
+  const base = baseOf(settings, args)
+  const otherWhen = Object.values(settings.levels).flat().map((p) => p?.when ?? [])
+  const { full, selected } = selectParts(parts, changeOf(base), { unchecked: settings.unchecked_paths ?? [], otherWhen })
+  if (full) notes.push(full)
+  const exists = (rel) => existsSync(path.join(root, rel))
+  const commands = new Map([...selected].map(([part, files]) => {
+    const p = parts.find((x) => x.part === part)
+    return [part, partCommand(p, files, base, exists)]
+  }))
+  if (commands.size < parts.length) {
+    const where = (settings.changed_levels ?? []).includes(name) && settings.integration_branch
+      ? `on ${settings.integration_branch}`
+      : 'in CI, where this level runs in full'
+    notes.push(`skipped parts are not reached by the change against ${base}; they run ${where}`)
+  }
+  return { notes, commands }
 }
 
 function level(settings, args) {
@@ -128,16 +181,21 @@ function level(settings, args) {
   const parts = setting(settings, 'levels')[name]
   if (!Array.isArray(parts) || parts.length === 0) throw new NotRunError(`level "${name}" has no parts in the tailoring`)
   const ciOnly = (settings.ci_only_levels ?? []).includes(name)
+  const { notes, commands } = ciOnly && process.env.CI !== 'true'
+    ? { notes: ['runs only in CI'], commands: new Map(parts.map((p) => [p.part, null])) }
+    : planLevel(settings, name, parts, args.slice(1))
   const rows = []
-  for (const { part, run } of parts) {
+  for (const { part } of parts) {
     const started = Date.now()
-    const outcome = ciOnly && process.env.CI !== 'true' ? NOT_RUN : outcomeOfExit(runCommand(run))
+    let outcome = SKIPPED
+    if (commands.has(part)) outcome = commands.get(part) === null ? NOT_RUN : outcomeOfExit(runCommand(commands.get(part)))
     const ms = Date.now() - started
     rows.push({ part, outcome, ms, seconds: (ms / 1000).toFixed(1) })
   }
-  const overall = combine(rows.map((r) => r.outcome))
-  traceFields.phases = rows.map((r) => ({ name: r.part, duration_ms: r.ms, outcome: traceOutcomeOf[r.outcome] }))
-  writeSummary(name, rows, overall)
+  const ran = rows.filter((r) => r.outcome !== SKIPPED)
+  const overall = combine(ran.map((r) => r.outcome))
+  traceFields.phases = rows.map((r) => ({ name: r.part, duration_ms: r.ms, ...(r.outcome === SKIPPED ? {} : { outcome: traceOutcomeOf[r.outcome] }) }))
+  writeSummary(name, rows, overall, notes)
   const budget = settings.level_budget_seconds?.[name]
   const total = rows.reduce((sum, r) => sum + Number(r.seconds), 0)
   if (budget && total > budget) console.warn(`Level ${name} took ${total.toFixed(0)} s, over its budget of ${budget} s.`)

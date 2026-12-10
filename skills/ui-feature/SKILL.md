@@ -21,7 +21,9 @@ which keeps every value, and tell the user. Keep the keys you do not know.
    layer in `data_dir` and passes the data down. Only kit components, no styles that target kit classes.
 4. **Page stories**, one per matrix row, rendering the container with a fake client from the data layer; each
    `play` asserts what that state shows. Tag the main page story `key-page` to put it under visual regression.
-5. **Checks:** run the fast level until it passes. Rules: [references/rules.md](references/rules.md); checks:
+5. **Checks:** run the fast level on what the change reaches
+   (`node .ui-skills/scripts/ui-check.mjs level fast --changed`) until it passes; CI runs it in full on the pull
+   request. Rules: [references/rules.md](references/rules.md); checks:
    [references/checks.md](references/checks.md).
 
 A feature change never touches the checks, their configuration, baselines or visual references: those go in a

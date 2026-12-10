@@ -24,6 +24,10 @@ export const SEVERITY = {
   'UI-D5': 'medium',
   'UI-D6': 'low',
   'UI-D7': 'medium',
+  'UI-D8': 'high',
+  'UI-D9': 'medium',
+  'UI-D10': 'medium',
+  'UI-D11': 'low',
 }
 
 export function severityOf(rule) {

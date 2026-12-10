@@ -9,7 +9,7 @@ import { project, SETTINGS } from './helpers.mjs'
 
 const CLI = path.join(import.meta.dirname, '..', 'ui-check.mjs')
 const run = (root, args, env = {}) =>
-  spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, CI: '', HARNESS_TRACE_DIR: '', ...env } })
+  spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, CI: '', HARNESS_TRACE_DIR: '', GITHUB_STEP_SUMMARY: '', ...env } })
 const traceDir = () => path.join(mkdtempSync(path.join(tmpdir(), 'ui-trace-')), 'traces')
 const events = (dir) =>
   readFileSync(path.join(dir, `${PLUGIN.name}.jsonl`), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))

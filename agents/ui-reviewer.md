@@ -22,6 +22,10 @@ Look for what the checks do not cover:
 3. **Incomplete matrices.** States the design shows, or error codes the API declares, with no row.
 4. **Assertions of facade.** Sample the new stories: an assertion that holds whatever the component renders
    (only that it exists, only the props) does not cover its row.
+5. **Proportionate verification.** When the change touches the tailoring of the levels or the CI workflows: a
+   `when` list that misses a path its part reads (UI-D8), a full run that no longer happens on the integration
+   branch or on the pull request (UI-D8, UI-D9), a cache saved from a branch other than the integration branch
+   (UI-D10), a scope miss without its `when` change and its test (UI-D11).
 
 Report in this shape, and nothing before it:
 

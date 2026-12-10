@@ -9,6 +9,18 @@ export const TAILORING_DIR = '.ui-skills'
 export const FRONT_MATTER = /^---\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/
 /** Settings block in the body: the earlier form of a tailoring file. */
 export const SETTINGS_FENCE = /^```ya?ml settings[ \t]*\n([\s\S]*?)^```/m
+/**
+ * Keys of the plugin's own in the tailoring files. Any other key belongs to whoever added it: the scripts keep it in
+ * the file and do not read it. The plugin's tests keep this list equal to the keys of the tailoring templates.
+ */
+export const PLUGIN_KEYS = new Set([
+  'tokens_tool', 'tokens_resolver', 'tokens_out', 'primitive_token_prefixes',
+  'kit_type', 'kit_dir', 'kit_class_prefix', 'contracts_dir', 'proposals_dir', 'patterns_dir', 'kit_approver',
+  'features_dir', 'matrices_dir', 'data_dir', 'container_suffix', 'prototype_dir', 'feature_approver',
+  'step', 'storybook_major', 'source_dir', 'scan_dirs', 'violations_baseline', 'visual_dir', 'storybook_static_dir',
+  'key_page_tag', 'visual_command', 'base_ref', 'protected_in_feature_changes', 'ci_only_levels',
+  'level_budget_seconds', 'integration_branch', 'promotion_branches', 'changed_levels', 'unchecked_paths', 'levels',
+])
 const SKIPPED_DIRS = new Set(['node_modules', '.git', 'dist', 'storybook-static', 'test-results'])
 
 /** Loads a package from the project's own dependencies, not from the plugin. */
@@ -39,7 +51,7 @@ export function tailoringFiles(root) {
   return readdirSync(dir).filter((n) => n.endsWith('.md')).sort()
 }
 
-/** Reads the front matter of every tailoring file and merges them; keys are unique across skills. */
+/** Reads the front matter of every tailoring file and merges the plugin's keys, which are unique across files. */
 export function loadSettings(root) {
   const settings = {}
   for (const name of tailoringFiles(root)) {
@@ -55,6 +67,7 @@ export function loadSettings(root) {
       throw new NotRunError(`${rel}: the front matter is not a mapping of keys and values`)
     }
     for (const [key, value] of Object.entries(values)) {
+      if (!PLUGIN_KEYS.has(key)) continue
       if (key in settings) throw new NotRunError(`${rel}: setting "${key}" is already set by another skill`)
       settings[key] = value
     }
