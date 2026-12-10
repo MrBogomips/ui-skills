@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: MrBogomips/filierai-hub@v0.2.0
+      - uses: MrBogomips/filierai-hub@v0.3.0
         with:
           mode: plugin
 
@@ -65,7 +65,16 @@ jobs:
       - name: Fast level
         env:
           UI_CHECK_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD^' }}
+          # Outside the repository, so that the diff part does not see the traces as changed files.
+          HARNESS_TRACE_DIR: ${{ runner.temp }}/traces
         run: pnpm run check:fast
+      - name: Collect the execution traces
+        run: cp -R "$RUNNER_TEMP/traces" "$GITHUB_WORKSPACE/.traces"
+      - name: Check the execution traces
+        uses: MrBogomips/filierai-hub@v0.3.0
+        with:
+          mode: traces
+          traces-path: .traces
 
   slow:
     name: Trial project, slow level

@@ -26,7 +26,7 @@ export function project(files = {}, settings = SETTINGS) {
   const root = mkdtempSync(path.join(tmpdir(), 'ui-check-'))
   const all = {
     'package.json': '{"name": "fixture", "private": true}',
-    '.ui-skills/ui-check.md': `# Tailoring\n\n\`\`\`yaml settings\n${JSON.stringify(settings, null, 2)}\n\`\`\`\n`,
+    '.ui-skills/ui-check.md': `---\n${JSON.stringify(settings, null, 2)}\n---\n\n# Tailoring\n`,
     ...files,
   }
   for (const [rel, text] of Object.entries(all)) {

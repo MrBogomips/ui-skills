@@ -5,13 +5,20 @@ description: Installs and runs the two check levels of a frontend project - the 
 
 # ui-check
 
-Settings are in `.ui-skills/ui-check.md`; the levels and their parts are its `levels` setting.
+Settings are in the front matter of `.ui-skills/ui-check.md`; the levels and their parts are its `levels` setting.
+If a tailoring file keeps its settings in a fenced `yaml settings` block in the body, an earlier form, convert it
+with `node .ui-skills/scripts/ui-check.mjs tailoring --convert`, which keeps every value, and tell the user. Keep
+the keys you do not know.
 
 **Install** (once, or when the plugin's scripts change): copy [scripts/](scripts/) without `test/` into the
 project's `.ui-skills/scripts/`, create the tailoring from [assets/tailoring.md](assets/tailoring.md), add
 `yaml`, `@playwright/test` and `@axe-core/playwright` as exact dev dependencies, create
 `violations_baseline` with `node .ui-skills/scripts/ui-check.mjs ui-lint --update-baseline`, and point the
 project's `check` script at `node .ui-skills/scripts/ui-check.mjs level fast`. Show the diff before writing.
+After copying new scripts, run `tailoring`: a file in an earlier form makes every check not run.
+
+**Traces.** When `HARNESS_TRACE_DIR` names an absolute folder, every run of the scripts appends one event to
+`ui-skills.jsonl` there: names, times and outcomes only. Without the variable nothing is written.
 
 **Fast level**, before saying a change is done: `node .ui-skills/scripts/ui-check.mjs level fast`.
 - Exit 1: fix the red part. Exit 3: a part did not run; it is not a pass. Say which and why.

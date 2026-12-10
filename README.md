@@ -15,14 +15,15 @@ The guide stack is React, TypeScript, Storybook and Playwright.
 The `ui-reviewer` agent reviews a pull request read-only for what the checks cannot see: near-duplicate
 components, views that know about data, incomplete state matrices, assertions that verify nothing.
 
-Each skill keeps the project's choices in `.ui-skills/<skill>.md`, created at first use. Rule catalogs, pattern
-cards and the list of checks are under `skills/<skill>/references/`.
+Each skill keeps the project's choices in `.ui-skills/<skill>.md`, created at first use, in the file's YAML front
+matter. Rule catalogs, pattern cards and the list of checks are under `skills/<skill>/references/`.
 
 ## Checks
 
 The check scripts are in `skills/ui-check/scripts/`: Node.js, copied into the project's `.ui-skills/scripts/`.
 They exit with 0 when the check passed, 1 when it failed and 3 when it did not run: a check that did not run is
-never reported as passed.
+never reported as passed. When the environment variable `HARNESS_TRACE_DIR` names an absolute folder, each run
+appends one event, with names, times and outcomes only, to `ui-skills.jsonl` in that folder.
 
 - **Fast level**, at every close, within two minutes: Storybook version and skills, tokens, the linter, style and
   boundary rules against a frozen baseline, types, coverage of contracts and state matrices by stories with

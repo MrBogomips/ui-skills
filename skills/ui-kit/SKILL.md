@@ -5,8 +5,10 @@ description: Adds a component to the UI kit of a frontend project, or changes a 
 
 # ui-kit
 
-Paths below are the settings in `.ui-skills/ui-kit.md`. If the file is missing, create it from
-[assets/tailoring.md](assets/tailoring.md), and tell the user.
+Paths below are the settings in the front matter of `.ui-skills/ui-kit.md`. If the file is missing, create it
+from [assets/tailoring.md](assets/tailoring.md), and tell the user. If its settings are in a fenced `yaml settings`
+block in the body, an earlier form, convert it with `node .ui-skills/scripts/ui-check.mjs tailoring --convert`,
+which keeps every value, and tell the user. Keep the keys you do not know.
 
 1. **Search the kit** with the official Storybook skill `component-docs`. If an existing component nearly fits,
    propose extending it.

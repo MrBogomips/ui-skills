@@ -1,8 +1,4 @@
-# ui-check tailoring
-
-Checks of this project, in two levels. Written by the ui-check skill; the block below is read by scripts.
-
-```yaml settings
+---
 step: 3
 storybook_major: 11
 source_dir: src
@@ -33,6 +29,7 @@ ci_only_levels: [slow]
 level_budget_seconds: {fast: 120}
 levels:
   fast:
+    - {part: tailoring, run: node .ui-skills/scripts/ui-check.mjs tailoring}
     - {part: toolchain, run: node .ui-skills/scripts/ui-check.mjs toolchain}
     - {part: tokens, run: node .ui-skills/scripts/check-tokens.mjs}
     - {part: lint, run: pnpm exec oxlint --deny-warnings}
@@ -45,7 +42,11 @@ levels:
     - {part: build, run: pnpm run build && pnpm run build-storybook --quiet}
     - {part: visual, run: node .ui-skills/scripts/ui-check.mjs visual}
     - {part: e2e, run: pnpm exec playwright test --project=e2e}
-```
+---
+
+# ui-check tailoring
+
+Checks of this project, in two levels. Written by the ui-check skill; scripts read only its front matter.
 
 ## Notes
 

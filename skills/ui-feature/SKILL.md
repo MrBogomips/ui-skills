@@ -5,8 +5,10 @@ description: Builds or changes a screen of a frontend project - a page, a form, 
 
 # ui-feature
 
-Paths below are the settings in `.ui-skills/ui-feature.md`. If the file is missing, create it from
-[assets/tailoring.md](assets/tailoring.md), and tell the user.
+Paths below are the settings in the front matter of `.ui-skills/ui-feature.md`. If the file is missing, create it
+from [assets/tailoring.md](assets/tailoring.md), and tell the user. If its settings are in a fenced `yaml settings`
+block in the body, an earlier form, convert it with `node .ui-skills/scripts/ui-check.mjs tailoring --convert`,
+which keeps every value, and tell the user. Keep the keys you do not know.
 
 1. **Path.** `composition` when the kit has every component the screen needs; `component` when the kit must
    change (then follow ui-kit for that part, in the same change); `new-flow` for a flow nobody has designed yet,
