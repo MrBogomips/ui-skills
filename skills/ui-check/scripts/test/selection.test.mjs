@@ -71,7 +71,7 @@ const run = (root, args, env = {}) =>
   spawnSync(process.execPath, [CLI, ...args], {
     cwd: root,
     encoding: 'utf8',
-    env: { ...process.env, CI: 'true', GITHUB_HEAD_REF: '', GITHUB_BASE_REF: '', GITHUB_REF_NAME: '', HARNESS_TRACE_DIR: '', ...env },
+    env: { ...process.env, CI: 'true', GITHUB_HEAD_REF: '', GITHUB_BASE_REF: '', GITHUB_REF_NAME: '', HARNESS_TRACE_DIR: '', GITHUB_STEP_SUMMARY: '', ...env },
   })
 
 function repository(parts) {

@@ -56,6 +56,18 @@ test('the form check flags a front matter that is not a mapping, and keys set by
   assert.match(findings.map((f) => f.message).join('\n'), /"source_dir" is also set/)
 })
 
+test('keys the plugin does not own are kept and ignored, even when two files set them', () => {
+  const root = project({
+    '.ui-skills/ui-kit.md': '---\nkit_type: own-kit\nowner: design-team\n---\n',
+    '.ui-skills/ui-tokens.md': '---\ntokens_tool: terrazzo\nowner: platform-team\n---\n',
+  })
+  assert.deepEqual(inspectTailoring(root), [])
+  const settings = loadSettings(root)
+  assert.equal(settings.owner, undefined)
+  assert.equal(settings.tokens_tool, 'terrazzo')
+  assert.equal(run(root, ['tailoring']).status, 0)
+})
+
 test('the form check passes on front matter files', () => {
   const root = project()
   assert.deepEqual(inspectTailoring(root), [])
@@ -70,7 +82,7 @@ test('conversion moves the block into the front matter verbatim and keeps the pr
   assert.ok(text.startsWith('---\nkit_type: own-kit   # the project builds its kit\nkit_approver: interface-owner\nteam_note: kept as it is\n---\n'))
   assert.match(text, /# ui-kit tailoring\n\nChoices of this project for the UI kit\.\n\n## Notes\n\nProse for people\.\n$/)
   assert.doesNotMatch(text, /```/)
-  assert.equal(loadSettings(root).team_note, 'kept as it is')
+  assert.equal(loadSettings(root).kit_approver, 'interface-owner')
   assert.deepEqual(convertTailoring(root), [])
 })
 

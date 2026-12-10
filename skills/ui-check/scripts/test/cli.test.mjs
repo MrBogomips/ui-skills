@@ -8,7 +8,7 @@ import { project, SETTINGS } from './helpers.mjs'
 
 const CLI = path.join(import.meta.dirname, '..', 'ui-check.mjs')
 const run = (root, args, env = {}) =>
-  spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, CI: '', ...env } })
+  spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, CI: '', GITHUB_STEP_SUMMARY: '', ...env } })
 
 test('outcomes combine: a failure fails, a part not run is never green', () => {
   assert.equal(combine(['pass', 'pass']), 'pass')

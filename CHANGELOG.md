@@ -17,7 +17,8 @@ Follows suite contract 0.4, principles 0.5 and taxonomy 0.6 (filierai-hub 0.3.0)
 ### Added
 
 - `tailoring` check in the fast level, with rule UI-D7: every tailoring file keeps its settings in its front
-  matter, and no key is set by two files.
+  matter, and no key of the plugin's own is set by two files. Keys the plugin does not own are kept in the files and
+  ignored by the scripts.
 - Execution traces: when `HARNESS_TRACE_DIR` names an absolute folder, every run of the check scripts appends one
   event to `ui-skills.jsonl` there, with names, times and outcomes only. A level records its parts as phases.
   Without the variable nothing is written; a trace that cannot be written never changes the outcome of a check.

@@ -52,7 +52,7 @@ Commands run from the project root. Exit status: 0 passed, 1 failed, 3 not run, 
   `visual --update` refuses to run unless the CI references job sets `UI_VISUAL_REFERENCES=write`; it writes
   only missing references and those that differ beyond the comparison threshold, and removes references without
   a story.
-- `tailoring` fails on a tailoring file whose settings are not in its front matter, or on a key two files set.
+- `tailoring` fails on a tailoring file whose settings are not in its front matter, or on a key of the plugin's own that two files set.
   `tailoring --convert` moves a settings block of the earlier form into the front matter, verbatim.
 - The parts of each level are listed in the tailoring (`levels`); every part reports in the format of the
   reviewer report, closed by the findings block with `source: check`.

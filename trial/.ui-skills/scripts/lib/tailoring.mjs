@@ -3,12 +3,12 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { NotRunError } from './outcome.mjs'
-import { FRONT_MATTER, parseYaml, projectRequire, SETTINGS_FENCE, TAILORING_DIR, tailoringFiles } from './project.mjs'
+import { FRONT_MATTER, parseYaml, PLUGIN_KEYS, projectRequire, SETTINGS_FENCE, TAILORING_DIR, tailoringFiles } from './project.mjs'
 import { finding } from './report.mjs'
 
 const isMapping = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
 
-/** Findings on the form of every tailoring file, and on keys that two files set. */
+/** Findings on the form of every tailoring file, and on keys of the plugin's own that two files set. */
 export function inspectTailoring(root) {
   projectRequire(root, 'yaml')
   const out = []
@@ -33,7 +33,7 @@ export function inspectTailoring(root) {
       out.push(finding('UI-D7', `${rel}:1`, 'the front matter is not a mapping of keys and values'))
       continue
     }
-    for (const key of Object.keys(values)) {
+    for (const key of Object.keys(values).filter((k) => PLUGIN_KEYS.has(k))) {
       if (key in owner) out.push(finding('UI-D7', `${rel}:1`, `setting "${key}" is also set in ${owner[key]}`))
       else owner[key] = rel
     }
